@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solutions & Solubility Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .question-container {
+            transition: background-color 0.3s ease;
+        }
+        .correct {
+            background-color: #d1fae5; /* Tailwind green-100 */
+            border-left: 5px solid #10b981; /* Tailwind green-500 */
+        }
+        .incorrect {
+            background-color: #fee2e2; /* Tailwind red-100 */
+            border-left: 5px solid #ef4444; /* Tailwind red-500 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="container mx-auto p-4 sm:p-6 md:p-8 max-w-4xl">
+        <header class="bg-white shadow-md rounded-xl p-6 mb-8">
+            <h1 class="text-3xl font-bold text-center text-gray-900">Solutions & Solubility Quiz</h1>
+            <p class="text-center text-gray-600 mt-2">Skills assessed: understanding, cognition, mathematical reasoning.</p>
+        </header>
+
+        <form id="quizForm" class="space-y-8">
+
+            <!-- Set 1: Multiple-Choice Questions -->
+            <div class="bg-white shadow-md rounded-xl p-6">
+                <h2 class="text-2xl font-semibold mb-6 border-b pb-4">Set 1: Multiple-Choice Questions</h2>
+                <div id="set1-questions" class="space-y-6">
+                    <!-- Questions will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <!-- Set 2: Short Answer Questions -->
+            <div class="bg-white shadow-md rounded-xl p-6">
+                <h2 class="text-2xl font-semibold mb-6 border-b pb-4">Set 2: One- or Two-Word Answers</h2>
+                <div id="set2-questions" class="space-y-6">
+                     <!-- Questions will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <!-- Set 3A: Data Table Questions -->
+            <div class="bg-white shadow-md rounded-xl p-6">
+                <h2 class="text-2xl font-semibold mb-6 border-b pb-4">Set 3A: Data (Table) Interpretation</h2>
+                 <div class="overflow-x-auto mb-6">
+                    <table class="min-w-full bg-white border border-gray-300 rounded-lg">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="py-2 px-4 border-b text-left">Substance</th>
+                                <th class="py-2 px-4 border-b text-left">KNO₃</th>
+                                <th class="py-2 px-4 border-b text-left">NaCl</th>
+                                <th class="py-2 px-4 border-b text-left">KBr</th>
+                                <th class="py-2 px-4 border-b text-left">CuSO₄</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="py-2 px-4 border-b font-medium">Solubility at 25°C (g/100 mL)</td>
+                                <td class="py-2 px-4 border-b">40</td>
+                                <td class="py-2 px-4 border-b">36</td>
+                                <td class="py-2 px-4 border-b">55</td>
+                                <td class="py-2 px-4 border-b">23</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div id="set3a-questions" class="space-y-6">
+                    <!-- Questions will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <!-- Set 3B: Data Graph Questions -->
+            <div class="bg-white shadow-md rounded-xl p-6">
+                <h2 class="text-2xl font-semibold mb-6 border-b pb-4">Set 3B: Data (Graph Pairs) Interpretation</h2>
+                <p class="mb-4 text-gray-600">Use the ordered pairs (Temperature °C, Solubility g/100 mL) below:</p>
+                <ul class="list-disc list-inside mb-6 bg-gray-50 p-4 rounded-lg">
+                    <li><b>Substance A:</b> (0°, 20), (50°, 40), (100°, 60)</li>
+                    <li><b>Substance B:</b> (0°, 10), (50°, 60), (100°, 120)</li>
+                </ul>
+                <div id="set3b-questions" class="space-y-6">
+                    <!-- Questions will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <div class="flex justify-center mt-8">
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition-transform transform hover:scale-105">
+                    Submit & Grade
+                </button>
+            </div>
+        </form>
+
+        <!-- Results Modal -->
+        <div id="resultsModal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center hidden z-50">
+            <div class="bg-white rounded-xl shadow-2xl p-8 max-w-lg w-full m-4">
+                <h2 class="text-3xl font-bold text-center mb-4">Quiz Results</h2>
+                <div id="score" class="text-2xl font-semibold text-center mb-6"></div>
+                <div id="feedback" class="text-center mb-8"></div>
+                <div class="text-center">
+                    <button onclick="closeModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg">Close</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = {
+            set1: [
+                { question: "A solution is best described as a...", options: ["heterogeneous mixture", "pure substance", "homogeneous mixture of solute in solvent", "suspension"], answer: "c" },
+                { question: "In saltwater, the solvent is...", options: ["sodium chloride", "water", "both salt and water", "neither"], answer: "b" },
+                { question: "A saturated solution is one that...", options: ["contains no solute", "is very concentrated", "holds the maximum solute at a given temperature", "contains undissolved solvent"], answer: "c" },
+                { question: "For most solid solutes in water, solubility...", options: ["decreases as temperature increases", "increases as temperature increases", "is independent of temperature", "depends only on pressure"], answer: "b" },
+                { question: "Which concentration expression means grams of solute per 100 mL of solution?", options: ["% m/m", "% m/v", "% v/v", "ppm"], answer: "b" },
+                { question: "A solution and its components are always in the same physical state.", options: ["True", "False"], answer: "b" },
+                { question: "Increasing surface area (crushing a solid) generally speeds up dissolving.", options: ["True", "False"], answer: "a" },
+                { question: "Gas solubility in water usually decreases when temperature rises.", options: ["True", "False"], answer: "a" },
+                { question: "A 10% v/v vinegar solution means 10 g of acetic acid in 100 mL of solution.", options: ["True", "False"], answer: "b" },
+                { question: "Stirring affects the rate of dissolving but not the final solubility limit.", options: ["True", "False"], answer: "a" },
+                { question: "Match: 1) Solute 2) Solvent 3) % m/m 4) % v/v 5) Supersaturated with A) mL solute per 100 mL solution B) More solute than normal at that temperature C) Component in larger amount D) g solute per 100 g solution E) Component in smaller amount", options: ["1-C, 2-E, 3-A, 4-D, 5-B", "1-E, 2-C, 3-D, 4-A, 5-B", "1-E, 2-C, 3-A, 4-D, 5-B", "1-C, 2-E, 3-D, 4-A, 5-B"], answer: "b" },
+                { question: "'Miscible' refers to...", options: ["liquids that mix in all proportions", "liquids that never mix", "solids that float", "gases that condense"], answer: "a" },
+                { question: "'Concentrated' means...", options: ["low amount of solute per amount of solution", "high amount of solute per amount of solution", "maximum possible solute", "no solute"], answer: "b" },
+                { question: "On a typical solubility curve, the y-axis shows...", options: ["temperature (°C)", "pressure (kPa)", "grams of solute per 100 mL water", "time (s)"], answer: "c" },
+                { question: "A point below a solubility curve represents a solution that is...", options: ["saturated", "supersaturated", "unsaturated", "unstable"], answer: "c" },
+                { question: "% m/m of 30 g NaCl in 270 g water is...", options: ["8%", "10%", "12%", "15%"], answer: "b" },
+                { question: "How many grams of solute are in 250 mL of a 4% m/v sugar solution?", options: ["4 g", "8 g", "10 g", "25 g"], answer: "c" },
+                { question: "Volumes to prepare 500 mL of 10% v/v acetic acid solution:", options: ["50 mL acid + 450 mL water", "10 mL acid + 490 mL water", "100 mL acid + 400 mL water", "5 mL acid + 495 mL water"], answer: "a" },
+                { question: "KNO₃ solubility: 80°C→150, 20°C→40 (g/100 mL). Crystals formed cooling from 80→20°C per 100 mL water:", options: ["40 g", "72 g", "110 g", "150 g"], answer: "c" },
+                { question: "KBr solubility: 40°C→68, 20°C→55. Cooling crystallizes:", options: ["13 g", "23 g", "68 g", "55 g"], answer: "a" }
+            ],
+            set2: [
+                { question: "Type of mixture for a solution:", answer: "Homogeneous" },
+                { question: "Main dissolving component:", answer: "Solvent" },
+                { question: "Process of solid forming on cooling:", answer: "Crystallization" },
+                { question: "Percent that means grams per 100 mL:", answer: "% m/v" },
+                { question: "Gas solubility usually decreases when:", answer: "Heating" }
+            ],
+            set3a: [
+                { question: "Highest solubility (name only):", answer: "KBr" },
+                { question: "Lowest solubility (name only):", answer: "CuSO₄" },
+                { question: "Difference KBr - NaCl (include unit):", answer: "19 g" },
+                { question: "Mass of KNO₃ in 250 mL saturated solution (include unit):", answer: "100 g" },
+                { question: "Rank 1→3 (ignore CuSO₄):", answer: "KBr > KNO₃ > NaCl" }
+            ],
+            set3b: [
+                { question: "Which increases faster? (A/B):", answer: "B" },
+                { question: "More soluble at 50°C? (A/B):", answer: "B" },
+                { question: "ΔB from 0→100°C (with unit):", answer: "110 g" },
+                { question: "Temperature when A reaches 40 g:", answer: "50°C" },
+                { question: "Ratio at 100°C (B:A):", answer: "2:1" }
+            ]
+        };
+
+        function renderQuiz() {
+            const set1Container = document.getElementById('set1-questions');
+            quizData.set1.forEach((q, index) => {
+                const optionsHtml = q.options.map((option, i) => `
+                    <label class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-100 cursor-pointer">
+                        <input type="radio" name="q1_${index}" value="${String.fromCharCode(97 + i)}" class="form-radio h-5 w-5 text-blue-600">
+                        <span class="text-gray-700">${String.fromCharCode(97 + i)}. ${option}</span>
+                    </label>
+                `).join('');
+                set1Container.innerHTML += `
+                    <div id="q1_${index}_container" class="question-container p-4 rounded-lg border border-gray-200">
+                        <p class="font-medium mb-3">${index + 1}. ${q.question}</p>
+                        <div class="space-y-2">${optionsHtml}</div>
+                        <div id="feedback_q1_${index}" class="mt-2 text-sm font-semibold"></div>
+                    </div>
+                `;
+            });
+
+            const set2Container = document.getElementById('set2-questions');
+            quizData.set2.forEach((q, index) => {
+                 set2Container.innerHTML += `
+                    <div id="q2_${index}_container" class="question-container p-4 rounded-lg border border-gray-200">
+                        <label for="q2_${index}" class="block font-medium mb-2">${index + 1}. ${q.question}</label>
+                        <input type="text" id="q2_${index}" name="q2_${index}" class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                         <div id="feedback_q2_${index}" class="mt-2 text-sm font-semibold"></div>
+                    </div>
+                `;
+            });
+
+            const set3aContainer = document.getElementById('set3a-questions');
+            quizData.set3a.forEach((q, index) => {
+                set3aContainer.innerHTML += `
+                    <div id="q3a_${index}_container" class="question-container p-4 rounded-lg border border-gray-200">
+                        <label for="q3a_${index}" class="block font-medium mb-2">${index + 1}. ${q.question}</label>
+                        <input type="text" id="q3a_${index}" name="q3a_${index}" class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                        <div id="feedback_q3a_${index}" class="mt-2 text-sm font-semibold"></div>
+                    </div>
+                `;
+            });
+
+            const set3bContainer = document.getElementById('set3b-questions');
+            quizData.set3b.forEach((q, index) => {
+                set3bContainer.innerHTML += `
+                    <div id="q3b_${index}_container" class="question-container p-4 rounded-lg border border-gray-200">
+                        <label for="q3b_${index}" class="block font-medium mb-2">${index + 6}. ${q.question}</label>
+                        <input type="text" id="q3b_${index}" name="q3b_${index}" class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                         <div id="feedback_q3b_${index}" class="mt-2 text-sm font-semibold"></div>
+                    </div>
+                `;
+            });
+        }
+
+        document.getElementById('quizForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            gradeQuiz();
+        });
+
+        function gradeQuiz() {
+            let score = 0;
+            const totalQuestions = quizData.set1.length + quizData.set2.length + quizData.set3a.length + quizData.set3b.length;
+
+            // Grade Set 1
+            quizData.set1.forEach((q, index) => {
+                const container = document.getElementById(`q1_${index}_container`);
+                const feedbackEl = document.getElementById(`feedback_q1_${index}`);
+                const selected = document.querySelector(`input[name="q1_${index}"]:checked`);
+                container.classList.remove('correct', 'incorrect');
+
+                if (selected && selected.value === q.answer) {
+                    score++;
+                    container.classList.add('correct');
+                    feedbackEl.textContent = 'Correct!';
+                    feedbackEl.className = 'mt-2 text-sm font-semibold text-green-700';
+                } else {
+                    container.classList.add('incorrect');
+                    const correctOptionIndex = q.answer.charCodeAt(0) - 97;
+                    feedbackEl.textContent = `Incorrect. Correct answer: ${q.answer}. ${q.options[correctOptionIndex]}`;
+                     feedbackEl.className = 'mt-2 text-sm font-semibold text-red-700';
+                }
+            });
+
+            // Grade Set 2, 3A, 3B
+            function gradeShortAnswer(set, prefix) {
+                 quizData[set].forEach((q, index) => {
+                    const container = document.getElementById(`${prefix}_${index}_container`);
+                    const feedbackEl = document.getElementById(`feedback_${prefix}_${index}`);
+                    const input = document.getElementById(`${prefix}_${index}`);
+                    container.classList.remove('correct', 'incorrect');
+
+                    if (input.value.trim().toLowerCase() === q.answer.toLowerCase()) {
+                        score++;
+                        container.classList.add('correct');
+                        feedbackEl.textContent = 'Correct!';
+                        feedbackEl.className = 'mt-2 text-sm font-semibold text-green-700';
+                    } else {
+                        container.classList.add('incorrect');
+                        feedbackEl.textContent = `Incorrect. Correct answer: ${q.answer}`;
+                        feedbackEl.className = 'mt-2 text-sm font-semibold text-red-700';
+                    }
+                });
+            }
+
+            gradeShortAnswer('set2', 'q2');
+            gradeShortAnswer('set3a', 'q3a');
+            gradeShortAnswer('set3b', 'q3b');
+
+
+            // Display results
+            document.getElementById('score').textContent = `You scored ${score} out of ${totalQuestions}`;
+            const percentage = Math.round((score / totalQuestions) * 100);
+            document.getElementById('feedback').textContent = `Your score is ${percentage}%.`;
+            document.getElementById('resultsModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('resultsModal').classList.add('hidden');
+        }
+
+
+        window.onload = renderQuiz;
+    </script>
+</body>
+</html>
